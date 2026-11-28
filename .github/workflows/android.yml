@@ -19,16 +19,25 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Beri izin akses Gradle
-        working-directory: ./MR PARFUM-Kasir-Project
-        run: chmod +x gradlew
-
-      - name: Build Debug APK
-        working-directory: ./MR PARFUM-Kasir-Project
-        run: ./gradlew assembleDebug
+      - name: Cari lokasi proyek dan Build APK
+        run: |
+          echo "=== Struktur Folder Saat Ini ==="
+          find . -maxdepth 4 -not -path '*/.*'
+          
+          GRADLEW_PATH=$(find . -name "gradlew" | head -n 1)
+          if [ -z "$GRADLEW_PATH" ]; then
+            echo "ERROR: File gradlew tidak ditemukan! Cek daftar struktur folder di atas."
+            exit 1
+          fi
+          
+          PROJECT_DIR=$(dirname "$GRADLEW_PATH")
+          echo "=== Menjalankan Build di folder: $PROJECT_DIR ==="
+          cd "$PROJECT_DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Upload File APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: MR PARFUM-Kasir-Project/app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
