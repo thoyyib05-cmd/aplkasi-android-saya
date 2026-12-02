@@ -1,0 +1,39 @@
+name: Build SIKOTA APK
+
+on:
+  push:
+    branches: [ "sikota-apk" ]
+    paths: [ "SIKOTA-Slip-Gaji/**" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+      - name: Build debug APK
+        working-directory: SIKOTA-Slip-Gaji
+        run: gradle assembleDebug --no-daemon
+      - name: Simpan APK
+        run: |
+          mkdir -p SIKOTA-Slip-Gaji/hasil
+          cp SIKOTA-Slip-Gaji/app/build/outputs/apk/debug/app-debug.apk SIKOTA-Slip-Gaji/hasil/SIKOTA-debug.apk
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add SIKOTA-Slip-Gaji/hasil/SIKOTA-debug.apk
+          git commit -m "Hasil build APK SIKOTA" || echo "tidak ada perubahan"
+          git push
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SIKOTA-debug
+          path: SIKOTA-Slip-Gaji/app/build/outputs/apk/debug/app-debug.apk
